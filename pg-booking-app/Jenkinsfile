@@ -1,0 +1,56 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = "pg-booking-app"
+        CONTAINER_NAME = "pg-booking-container"
+        APP_PORT = "5000"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest ."
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh """
+                    docker rm -f pg-test-container || true
+                    docker run -d --name pg-test-container -p 5001:5000 ${IMAGE_NAME}:${BUILD_NUMBER}
+                    sleep 3
+                    curl -f http://localhost:5001/health
+                    docker rm -f pg-test-container
+                """
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh """
+                    docker rm -f ${CONTAINER_NAME} || true
+                    docker run -d --name ${CONTAINER_NAME} --restart unless-stopped -p ${APP_PORT}:5000 ${IMAGE_NAME}:latest
+                """
+            }
+        }
+    }
+
+    post {
+        always {
+            sh "docker image prune -f"
+        }
+        success {
+            echo "PG Booking App deployed successfully on port ${APP_PORT}!"
+        }
+        failure {
+            echo "Pipeline failed. Check logs for details."
+        }
+    }
+}
