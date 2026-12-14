@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings - StayEase PG</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container nav">
+            <h1>StayEase PG</h1>
+            <nav>
+                <a href="{{ url_for('index') }}">Rooms</a>
+                <a href="{{ url_for('view_bookings') }}" class="active">All Bookings</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Confirmed Bookings</h2>
+        {% if bookings %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tenant Name</th>
+                        <th>Phone</th>
+                        <th>Room</th>
+                        <th>Rent</th>
+                        <th>Move-in Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.tenant_name }}</td>
+                        <td>{{ b.phone }}</td>
+                        <td>{{ b.room_type }} ({{ b.ac_type }})</td>
+                        <td>₹{{ b.rent }}</td>
+                        <td>{{ b.move_in_date }}</td>
+                        <td>
+                            <form action="{{ url_for('cancel_booking', booking_id=b.id) }}" method="POST">
+                                <button type="submit" class="btn-danger">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-msg">No bookings yet. Go to the Rooms page to book a bed.</p>
+        {% endif %}
+    </main>
+</body>
+</html>
