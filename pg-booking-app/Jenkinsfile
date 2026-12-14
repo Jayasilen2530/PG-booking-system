@@ -16,7 +16,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest ."
+                sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest pg-booking-app"
             }
         }
 
@@ -27,7 +27,6 @@ pipeline {
                     docker run -d --name pg-test-container -p 5001:5000 ${IMAGE_NAME}:${BUILD_NUMBER}
                     sleep 3
                     curl -f http://localhost:5001/health
-                    docker rm -f pg-test-container
                 """
             }
         }
@@ -44,7 +43,10 @@ pipeline {
 
     post {
         always {
-            sh "docker image prune -f"
+            sh """
+                docker rm -f pg-test-container || true
+                docker image prune -f
+            """
         }
         success {
             echo "PG Booking App deployed successfully on port ${APP_PORT}!"
