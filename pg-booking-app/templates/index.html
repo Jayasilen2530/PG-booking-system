@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayEase PG - Room Booking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container nav">
+            <h1>StayEase PG</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" class="active">Rooms</a>
+                <a href="{{ url_for('view_bookings') }}">All Bookings</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="rooms-section">
+            <h2>Available PG Rooms</h2>
+            <div class="room-grid">
+                {% for room in rooms %}
+                <div class="card">
+                    <span class="badge">{{ room.ac_type }}</span>
+                    <h3>{{ room.room_type }}</h3>
+                    <p class="price">₹{{ room.rent }} <span>/ month</span></p>
+                    <p class="beds">
+                        {% if room.available_beds > 0 %}
+                            <strong>{{ room.available_beds }}</strong> beds available
+                        {% else %}
+                            <span class="full">Fully Occupied</span>
+                        {% endif %}
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="booking-section">
+            <h2>Book a Bed</h2>
+            <form action="{{ url_for('book_room') }}" method="POST" class="booking-form">
+                <div class="form-group">
+                    <label for="tenant_name">Full Name</label>
+                    <input type="text" id="tenant_name" name="tenant_name" placeholder="e.g., Karthik S" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="e.g., 9876543210" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="move_in_date">Move-in Date</label>
+                    <input type="date" id="move_in_date" name="move_in_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="room_id">Select Room</label>
+                    <select id="room_id" name="room_id" required>
+                        <option value="">-- Choose Room Type --</option>
+                        {% for room in rooms %}
+                            {% if room.available_beds > 0 %}
+                            <option value="{{ room.id }}">
+                                {{ room.room_type }} ({{ room.ac_type }}) - ₹{{ room.rent }}/mo
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Confirm Booking</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
