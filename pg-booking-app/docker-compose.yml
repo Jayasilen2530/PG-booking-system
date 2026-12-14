@@ -1,0 +1,9 @@
+cat <<EOF > docker-compose.yml
+services:
+  pg-app:
+    build: .
+    container_name: pg-booking-container
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+EOF
